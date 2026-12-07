@@ -91,4 +91,10 @@ public class EmployeeController {
         return Result.success(employeePageResult);
     }
 
+    @PostMapping("/status/{status}")
+    public Result updateStatus(@PathVariable Integer status, @RequestParam Long id){
+        employeeService.updateStatus(status,id);
+        return Result.success();
+    }
+
 }
