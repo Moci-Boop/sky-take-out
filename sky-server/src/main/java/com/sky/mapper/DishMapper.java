@@ -9,6 +9,8 @@ import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface DishMapper {
 
@@ -24,4 +26,9 @@ public interface DishMapper {
     void save(Dish dish);
 
     Page<DishVO> page(DishPageQueryDTO dishPageQueryDTO);
+
+
+    Integer selectStatusByIds(List<Long> ids);
+
+    void deleteBatch(List<Long> ids);
 }
