@@ -11,10 +11,21 @@
                 (#{flavor.dishId}, #{flavor.name}, #{flavor.value})
             </foreach>
     </insert>
+    <update id="update">
+        update dish_flavor set
+        <foreach collection="flavors" item="flavor" separator=",">
+            name = #{flavor.name}, value = #{flavor.value}
+        </foreach>
+        where id = #{id}
+
+    </update>
     <delete id="deleteBatch">
         delete from dish_flavor where dish_id in
         <foreach collection="ids" item="id" open="(" close=")" separator=",">
             #{id}
         </foreach>
     </delete>
+    <select id="selectByDishId" resultType="com.sky.entity.DishFlavor">
+        select * from dish_flavor where dish_id = #{id}
+    </select>
 </mapper>

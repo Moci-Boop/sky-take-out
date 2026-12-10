@@ -79,4 +79,35 @@ public class DishServiceIml implements DishService {
 
 
     }
+
+    @Override
+    public DishVO detail(Long id) {
+        //回显菜品信息
+        DishVO dishVO = dishMapper.selectById(id);
+        //回显菜品口味信息
+        List<DishFlavor> flavors = dishFlavorMapper.selectByDishId(id);
+        dishVO.setFlavors(flavors);
+        return dishVO;
+    }
+
+    @Override
+    @Transactional
+    public void update(DishDTO dishDTO) {
+        //更新菜品信息
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        dishMapper.update(dish);
+        //删除旧的菜品口味数据
+        dishFlavorMapper.deleteByDishId(dish.getId());
+        //新增新的菜品口味数据
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && flavors.size() > 0) {
+            flavors.forEach(
+                    flavor ->
+                            flavor.setDishId(dish.getId())
+            );
+            dishFlavorMapper.saveBatch(flavors);
+        }
+
+    }
 }

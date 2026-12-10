@@ -31,4 +31,9 @@ public interface DishMapper {
     Integer selectStatusByIds(List<Long> ids);
 
     void deleteBatch(List<Long> ids);
+
+    DishVO selectById(Long id);
+
+    @AutoFill(OperationType.UPDATE)
+    void update(Dish dish);
 }
