@@ -83,6 +83,9 @@ public class SetmealServiceIml implements SetmealService {
         setmealMapper.update(setmeal);
         //更新套餐关系菜品
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        if(setmealDishes == null || setmealDishes.size() == 0){
+            return;
+        }
             //删除旧的套餐关系菜品
             setmealDishMapper.deleteBySetmealId(setmeal.getId());
             setmealDishes.forEach(
@@ -95,12 +98,19 @@ public class SetmealServiceIml implements SetmealService {
     }
 
     @Override
+    @Transactional
     public void deleteBatch(List<Long> ids) {
         //判断套餐状态
         java.lang.Integer count = setmealMapper.countByIds(ids);
         if (count > 0) {
             throw new DeletionNotAllowedException("在售状态下，不可删除套餐");
         }
+        //删除套餐菜品关系
+        ids.forEach(
+                id ->{
+                    setmealDishMapper.deleteBySetmealId(id);
+                }
+        );
         //删除套餐
         setmealMapper.deleteBatch(ids);
     }
