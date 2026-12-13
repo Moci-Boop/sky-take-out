@@ -125,6 +125,10 @@ public class DishServiceIml implements DishService {
 
     @Override
     public List<Dish> list(Long categoryId) {
-        return dishMapper.selectByCategoryId(categoryId);
+        Dish build = Dish.builder()
+                .categoryId(categoryId)
+                .status(StatusConstant.ENABLE)
+                .build();
+        return dishMapper.selectByCategoryId(build);
     }
 }

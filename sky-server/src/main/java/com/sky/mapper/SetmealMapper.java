@@ -6,6 +6,7 @@ import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.enumeration.OperationType;
+import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -27,7 +28,7 @@ public interface SetmealMapper {
     void save(Setmeal setmeal);
 
 
-    Page<Setmeal> page(SetmealPageQueryDTO setmealPageQueryDTO);
+    Page<SetmealVO> page(SetmealPageQueryDTO setmealPageQueryDTO);
 
     @Select("select * from setmeal where id = #{id}")
     Setmeal getById(Long id);
@@ -36,4 +37,6 @@ public interface SetmealMapper {
     void update(Setmeal setmeal);
 
     void deleteBatch(List<Long> ids);
+
+    Integer countByIds(List<Long> ids);
 }

@@ -18,4 +18,12 @@
             #{id}
         </foreach>
     </select>
+    <select id="select" resultType="java.lang.Integer">
+        select count(*) from setmeal_dish
+        where dish_id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and status = 1
+    </select>
 </mapper>

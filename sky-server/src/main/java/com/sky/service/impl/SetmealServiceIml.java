@@ -2,10 +2,15 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
+import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
@@ -16,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -24,6 +30,9 @@ public class SetmealServiceIml implements SetmealService {
     private SetmealMapper setmealMapper;
     @Autowired
     private SetmealDishMapper setmealDishMapper;
+    @Autowired
+    private DishMapper dishMapper;
+
 
     @Override
     @Transactional
@@ -31,6 +40,8 @@ public class SetmealServiceIml implements SetmealService {
         //新增套餐
         Setmeal setmeal = new Setmeal();
         BeanUtils.copyProperties(setmealDTO, setmeal);
+        //默认状态为禁用
+        setmeal.setStatus(StatusConstant.DISABLE);
         setmealMapper.save(setmeal);
         //新增套餐菜品关系
         Long id = setmeal.getId();
@@ -48,7 +59,7 @@ public class SetmealServiceIml implements SetmealService {
     @Override
     public PageResult page(SetmealPageQueryDTO setmealPageQueryDTO) {
         PageHelper.startPage(setmealPageQueryDTO.getPage(), setmealPageQueryDTO.getPageSize());
-        Page<Setmeal> page = setmealMapper.page(setmealPageQueryDTO);
+        Page<SetmealVO> page = setmealMapper.page(setmealPageQueryDTO);
         return new PageResult(page.getTotal(), page.getResult());
     }
 
@@ -72,7 +83,6 @@ public class SetmealServiceIml implements SetmealService {
         setmealMapper.update(setmeal);
         //更新套餐关系菜品
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
-        if (setmealDishes != null && setmealDishes.size() > 0) {
             //删除旧的套餐关系菜品
             setmealDishMapper.deleteBySetmealId(setmeal.getId());
             setmealDishes.forEach(
@@ -81,17 +91,34 @@ public class SetmealServiceIml implements SetmealService {
                     }
             );
             setmealDishMapper.insertBatch(setmealDishes);
-        }
+
     }
 
     @Override
     public void deleteBatch(List<Long> ids) {
+        //判断套餐状态
+        java.lang.Integer count = setmealMapper.countByIds(ids);
+        if (count > 0) {
+            throw new DeletionNotAllowedException("在售状态下，不可删除套餐");
+        }
         //删除套餐
         setmealMapper.deleteBatch(ids);
     }
 
     @Override
     public void updateStatus(Long id, Integer status) {
+        if(status == StatusConstant.ENABLE){
+            List<Dish> dishes = dishMapper.selectBySetemalId(id);
+            if (dishes != null && dishes.size() > 0) {
+                dishes.forEach(
+                        dish ->{
+                            if(dish.getStatus() == StatusConstant.DISABLE){
+                                throw new SetmealEnableFailedException("套餐内包含未启售菜品，无法启售");
+                            }
+                        }
+                );
+            }
+        }
         //更新套餐状态
         Setmeal setmeal = Setmeal.builder()
                 .id(id)

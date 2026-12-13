@@ -66,4 +66,7 @@
     <select id="selectById" resultType="com.sky.vo.DishVO">
         select d.*,c.name categoryName from dish d left join category c on d.category_id = c.id where d.id = #{id}
     </select>
+    <select id="selectBySetemalId" resultType="com.sky.entity.Dish">
+        select d.* from dish d left join setmeal_dish sd on d.id = sd.dish_id where sd.setmeal_id = #{id}
+    </select>
 </mapper>

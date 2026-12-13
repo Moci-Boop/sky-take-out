@@ -39,6 +39,8 @@ public interface DishMapper {
     void update(Dish dish);
 
 
-    @Select("select * from dish where category_id = #{categoryId}")
-    List<Dish> selectByCategoryId(Long categoryId);
+    @Select("select * from dish where category_id = #{categoryId} and status = #{status}")
+    List<Dish> selectByCategoryId(Dish dish);
+
+    List<Dish> selectBySetemalId(Long id);
 }
