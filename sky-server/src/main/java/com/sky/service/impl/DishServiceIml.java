@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -109,5 +110,21 @@ public class DishServiceIml implements DishService {
             dishFlavorMapper.saveBatch(flavors);
         }
 
+    }
+
+    @Override
+    public void status(Integer status, Long id) {
+        Dish dish = new Dish();
+        Dish build = dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        //更新菜品状态
+        dishMapper.update(build);
+    }
+
+    @Override
+    public List<Dish> list(Long categoryId) {
+        return dishMapper.selectByCategoryId(categoryId);
     }
 }
