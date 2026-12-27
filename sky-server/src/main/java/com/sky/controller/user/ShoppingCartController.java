@@ -30,4 +30,18 @@ public class ShoppingCartController {
     public Result<List<ShoppingCart>> list() {
         return Result.success(shoppingCartService.list());
     }
+
+    @DeleteMapping("/clean")
+    @ApiOperation("删除购物车")
+    public Result deleteAll() {
+        shoppingCartService.deleteAll();
+        return Result.success();
+    }
+
+    @PostMapping("/sub")
+    @ApiOperation("删除购物中的一个商品")
+    public Result sub(@RequestBody ShoppingCartDTO shoppingCartDTO) {
+        shoppingCartService.sub(shoppingCartDTO);
+        return Result.success();
+    }
 }

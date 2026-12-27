@@ -68,4 +68,33 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 .build();
         return shoppingCartMapper.list(shoppingCart);
     }
+
+    @Override
+    public void deleteAll() {
+        //获取用户id
+        Long userId = BaseContext.getCurrentId();
+        //删除购物车
+
+        shoppingCartMapper.delete(userId);
+    }
+
+    @Override
+    public void sub(ShoppingCartDTO shoppingCartDTO) {
+        //获取用户id
+        Long userId = BaseContext.getCurrentId();
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
+        shoppingCart.setUserId(userId);
+
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        ShoppingCart cart = list.get(0);
+        cart.setNumber(cart.getNumber() - 1);
+
+        shoppingCartMapper.sub(cart);
+
+        if(cart.getNumber() <= 0){
+            //如果数量为0，删除购物车
+            shoppingCartMapper.deleteById(cart.getId());
+        }
+    }
 }

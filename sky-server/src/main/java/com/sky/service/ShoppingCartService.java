@@ -11,4 +11,8 @@ public interface ShoppingCartService {
     void add(ShoppingCartDTO shoppingCartDTO);
 
     List<ShoppingCart> list();
+
+    void deleteAll();
+
+    void sub(ShoppingCartDTO shoppingCartDTO);
 }
